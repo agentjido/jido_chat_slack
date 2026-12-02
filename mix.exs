@@ -67,6 +67,7 @@ defmodule Jido.Chat.Slack.MixProject do
       # Runtime dependencies
       {:jason, "~> 1.4"},
       chat_dependency(),
+      {:mdex, "~> 0.15.0", override: true},
       {:req, "~> 0.5"},
       {:websockex, "~> 0.5.1"},
 
