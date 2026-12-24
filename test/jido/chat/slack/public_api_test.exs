@@ -14,6 +14,30 @@ defmodule Jido.Chat.Slack.PublicApiTest do
     end
   end
 
+  defmodule ReportingTransport do
+    def send_message(channel_id, _text, opts) do
+      send(:slack_public_api_test, {:send_message, opts})
+      {:ok, %{"channel" => channel_id, "ts" => "1706745600.000200"}}
+    end
+  end
+
+  @tag requirement: "thread replies keep Slack send options"
+  test "send_text passes thread_id and Slack send options to the request" do
+    Process.register(self(), :slack_public_api_test)
+    client = Chat.Client.new!(Adapter, id: "test", credentials: %{token: "fixture"}, transport: ReportingTransport)
+
+    assert {:ok, completed} =
+             Chat.send_text(client, "C123", "Reply",
+               thread_id: "1706745600.000100",
+               options: [unfurl_links: false]
+             )
+
+    assert completed.data["result"]["id"] == "1706745600.000200"
+    assert_receive {:send_message, opts}
+    assert opts[:thread_ts] == "1706745600.000100"
+    assert opts[:unfurl_links] == false
+  end
+
   defp client(options \\ []) do
     Chat.Client.new!(Adapter, id: "test", credentials: %{token: "fixture"}, transport: MockTransport, config: options)
   end

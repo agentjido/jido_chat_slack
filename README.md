@@ -2,10 +2,13 @@
 
 ## V3 checkpoint
 
-This branch requires the Jido v3 Chat API. All dependencies use Hex.
-`jido_chat ~> 3.0.0-dev` is not published as of 2026-10-19.
-Dependency resolution and tests remain blocked until a compatible release is available.
-The lock file retains existing Hex entries; resolve it again after publication.
+This branch (`release/v3`) targets the Jido v3 Chat API. Jido Chat v3 is not on
+Hex yet, so Mix fetches it from GitHub at the commit pinned in `mix.exs`. Until
+this package is published, depend on the branch:
+
+```elixir
+{:jido_chat_slack, github: "agentjido/jido_chat_slack", branch: "release/v3"}
+```
 
 Slack provider for the stateless Jido Chat SDK. Clients contain configuration.
 Client construction starts no process and makes no network request.
@@ -16,11 +19,31 @@ client = Jido.Chat.Client.new!(Jido.Chat.Slack.Adapter,
   credentials: %{token: System.fetch_env!("SLACK_BOT_TOKEN")}
 )
 
-{:ok, completed} = Jido.Chat.send_text(client, room_id, "Hello")
-message_id = completed.data["result"]["id"]
+room_id = "C0123456789"
 
-{:ok, delivery} = Jido.Chat.normalize(client, provider_input)
+case Jido.Chat.send_text(client, room_id, "Hello") do
+  {:ok, completed} -> completed.data["result"]["id"]
+  {:error, %Jido.Chat.Error{code: code}} -> {:error, code}
+end
 ```
+
+A successful result Signal holds the Slack message timestamp in
+`data["result"]["id"]`. A failure returns `{:error, %Jido.Chat.Error{}}` whose
+`code` is a category such as `:not_found`, `:forbidden`, `:rate_limited`, or
+`:unsupported`, and whose `signal` is the failed result Signal.
+
+Pass `thread_id:` to reply in a thread. Slack-specific send fields from
+`Jido.Chat.Slack.SendOptions`, such as `unfurl_links`, go in `options:`:
+
+```elixir
+Jido.Chat.send_text(client, room_id, "Reply",
+  thread_id: "1706745600.000100",
+  options: [unfurl_links: false]
+)
+```
+
+Use `Jido.Chat.normalize(client, provider_input)` to turn a Slack event payload
+into a delivery of incoming fact Signals.
 
 Chat requests, results, and incoming events are Jido Signals. Use
 `Jido.Chat.operations(client)` and `Jido.Chat.event_definitions(client)` to build
@@ -43,6 +66,14 @@ reference and returns `{:ok, %{path: path, filename: filename}}` or
 `{:ok, %{data: bytes, filename: filename}}`. File bytes and paths stay out of Signals. Downloads with the default transport
 accept only HTTPS references on `files.slack.com`. Redirects to other hosts do
 not carry the bot authorization header.
+
+## Components
+
+| Component | Owner |
+| --- | --- |
+| [Adapter operations and capabilities](guides/capabilities.md) | Mike Hostetler |
+| [Covenant contracts and privacy boundary](guides/contracts.md) | Mike Hostetler |
+| [Live test matrix](guides/test-matrix.md) | Mike Hostetler |
 
 ## Socket Mode input
 
@@ -90,10 +121,14 @@ Route commands to `Jido.Chat.Plugin.Execute`. The reply Action builds and emits 
 core Chat command Signal. No custom Sensor or runtime topology is needed.
 
 Enable Socket Mode and subscribe to the required bot events in Slack app settings.
+[`slack.app.manifest.yaml`](slack.app.manifest.yaml) lists the bot scopes and
+events used in development; import it with "Create New App" and "From manifest".
 The app token needs `connections:write`. For channel message input, subscribe to
 `message.channels`. The bot must have access to the selected channel. Credentials
 and app permissions remain host configuration. Webhook hosts must verify
 signatures before they call `Jido.Chat.normalize/3`.
+`Jido.Chat.Slack.InteractionResponse` builds webhook responses and Socket Mode
+acknowledgements for interactions.
 
 Private Source options include `:connection_client`, `:socket_client`,
 `:connection_options`, `:socket_options`, `:reconnect_interval` (1,000 ms),
@@ -102,7 +137,7 @@ Tests can replace the connection and socket clients without a network connection
 
 ## Development
 
-Use the local Chat and current Core packages:
+Run the package checks:
 
 ```sh
 mix deps.get
