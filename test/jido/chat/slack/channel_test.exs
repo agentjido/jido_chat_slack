@@ -779,6 +779,34 @@ defmodule Jido.Chat.Slack.AdapterSurfaceTest do
     assert length(threads.threads) == 1
   end
 
+  test "custom transports may omit fetch_thread/2 and fetch_channel_messages/2" do
+    unused = [fetch_thread: 2, fetch_channel_messages: 2]
+
+    stubs =
+      for {name, arity} <- Jido.Chat.Slack.Transport.behaviour_info(:callbacks),
+          {name, arity} not in unused do
+        args = Enum.map_join(1..arity, ", ", &"_arg#{&1}")
+        "@impl true\ndef #{name}(#{args}), do: {:ok, %{\"messages\" => [], \"has_more\" => false}}"
+      end
+
+    source = """
+    defmodule Jido.Chat.Slack.AdapterSurfaceTest.MinimalTransport do
+      @behaviour Jido.Chat.Slack.Transport
+      #{Enum.join(stubs, "\n")}
+    end
+    """
+
+    {_modules, diagnostics} = Code.with_diagnostics(fn -> Code.compile_string(source) end)
+    assert diagnostics == []
+
+    assert {:ok, page} =
+             Adapter.fetch_channel_messages("C123",
+               transport: Jido.Chat.Slack.AdapterSurfaceTest.MinimalTransport
+             )
+
+    assert page.messages == []
+  end
+
   test "fetch_message/3 preserves channel id when Slack omits it from the payload" do
     assert {:ok, message} =
              Adapter.fetch_message("C123", "1706745600.000100", transport: ChannelOmittingTransport)

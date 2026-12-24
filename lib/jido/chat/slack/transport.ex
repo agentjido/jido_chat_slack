@@ -94,4 +94,8 @@ defmodule Jido.Chat.Slack.Transport do
 
   @callback open_modal(trigger_id :: String.t(), payload :: map(), opts :: keyword()) ::
               api_result()
+
+  # The adapter builds threads from fetch_metadata/2 and fetch_message/3, and
+  # channel history from fetch_messages/2, so it never calls these two.
+  @optional_callbacks fetch_thread: 2, fetch_channel_messages: 2
 end
