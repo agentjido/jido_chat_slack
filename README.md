@@ -10,10 +10,17 @@
 
 `jido_chat_slack` is the Slack adapter package for `jido_chat`.
 
+> [!NOTE]
+> **This package is the maintained legacy line** of the Slack adapter for
+> `jido_chat` 1.x. It receives bug and security fixes. Future adapter work has
+> been consolidated into Jido Chat v3 in
+> [agentjido/jido_chat](https://github.com/agentjido/jido_chat), which includes
+> the Slack adapter.
+
 ## Release Status
 
-This package is being prepared for the Jido 1.x chat package release line.
-It is part of the Elixir implementation aligned to the Vercel Chat SDK
+This package is the legacy `jido_chat` 1.x release line. It is part of the
+Elixir implementation aligned to the Vercel Chat SDK
 ([chat-sdk.dev/docs](https://www.chat-sdk.dev/docs)).
 
 `Jido.Chat.Slack.Adapter` is the canonical adapter module and uses Slack's
