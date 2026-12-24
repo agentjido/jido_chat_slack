@@ -1,9 +1,28 @@
 defmodule Jido.Chat.Slack.Transport do
   @moduledoc """
   Transport contract for Slack Web API operations.
+
+  `Jido.Chat.Slack.Transport.ReqClient` returns Web API errors in these shapes:
+
+    * `{:slack_api_error, error, body}` when Slack answers `"ok": false`, with
+      Slack's `error` string, such as `"channel_not_found"`, and the decoded body.
+    * `{:http_error, status, body}` for a non-2xx HTTP status. When Slack rate
+      limits a request (status 429), a map `body` also holds `"retry_after"`,
+      the `Retry-After` delay in seconds.
+    * `{:invalid_response, body}` for a body that is not a JSON object.
+    * The `Req` exception for a failed connection.
+
+  Custom transports should return the same shapes so callers can match on them.
   """
 
-  @type api_result :: {:ok, map() | boolean()} | {:error, term()}
+  @typedoc "Error reasons returned by `Jido.Chat.Slack.Transport.ReqClient`."
+  @type error_reason ::
+          {:slack_api_error, String.t(), map()}
+          | {:http_error, pos_integer(), term()}
+          | {:invalid_response, term()}
+          | term()
+
+  @type api_result :: {:ok, map() | boolean()} | {:error, error_reason()}
 
   @callback send_message(
               channel_id :: String.t() | integer(),
