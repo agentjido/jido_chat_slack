@@ -159,7 +159,7 @@ RUN_LIVE_SLACK_TESTS=true SLACK_TEST_WORKSPACE=ebosslabs mix test --include live
 ```
 
 `SLACK_TEST_WORKSPACE` selects the workspace name checked with `auth.test` before
-messages are sent. It defaults to `epicfirm`. The live suite tests message
+messages are sent. It defaults to `ebosslabs`, the approved EBoss Labs workspace. The live suite tests message
 operations, thread and history queries, DM opening, ephemeral API acceptance,
 user/participant lookup, read cursor, upload/download, a card, Socket Mode admission, and an Agent Plugin reply.
 Test messages are removed after each test. The optional download test needs

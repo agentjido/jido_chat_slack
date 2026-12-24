@@ -14,7 +14,7 @@ defmodule Jido.Chat.Slack.LiveIntegrationTest do
     channel = System.fetch_env!("SLACK_TEST_CHANNEL_ID")
     {:ok, %{body: body} = auth} = Req.post("https://slack.com/api/auth.test", auth: {:bearer, token})
     assert body["ok"] == true
-    expected_workspace = System.get_env("SLACK_TEST_WORKSPACE", "epicfirm")
+    expected_workspace = System.get_env("SLACK_TEST_WORKSPACE", "ebosslabs")
     assert URI.parse(body["url"]).host == expected_workspace <> ".slack.com"
 
     client =
