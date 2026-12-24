@@ -40,7 +40,6 @@ defmodule Jido.Chat.Slack.MixProject do
         q: :test,
         cover: :test,
         coveralls: :test,
-        "test.contracts": :test,
         "coveralls.github": :test,
         "coveralls.html": :test
       ]
@@ -58,10 +57,11 @@ defmodule Jido.Chat.Slack.MixProject do
 
   defp deps do
     [
-      {:jido_chat, path: "../jido_chat"},
+      {:jido_chat, "~> 1.2 and >= 1.2.1"},
       {:req, "~> 0.5"},
       {:websockex, "~> 0.5.1"},
       {:jason, "~> 1.4"},
+      {:dotenvy, "~> 1.1", only: [:test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:doctor, "~> 0.21", only: [:dev, :test], runtime: false},
@@ -78,9 +78,6 @@ defmodule Jido.Chat.Slack.MixProject do
       install_hooks: ["git_hooks.install"],
       q: ["quality"],
       cover: ["coveralls"],
-      "test.contracts": [
-        "test test/jido/chat/slack/adapter_test.exs test/jido/chat/slack/source_test.exs"
-      ],
       quality: [
         "format --check-formatted",
         "compile --warnings-as-errors",
@@ -93,7 +90,7 @@ defmodule Jido.Chat.Slack.MixProject do
 
   defp package do
     [
-      files: ["lib", "mix.exs", "README.md", "LICENSE", "usage-rules.md", "docs"],
+      files: ["lib", "mix.exs", "README.md", "LICENSE", "usage-rules.md"],
       maintainers: ["Mike Hostetler"],
       licenses: ["Apache-2.0"],
       links: %{
@@ -112,9 +109,7 @@ defmodule Jido.Chat.Slack.MixProject do
       source_url: @source_url,
       extras: [
         "README.md",
-        "CONTRIBUTING.md",
-        "docs/architecture.md",
-        "docs/validation.md"
+        "CONTRIBUTING.md"
       ]
     ]
   end
