@@ -25,6 +25,7 @@ defmodule Jido.Chat.Slack.EditOptions do
   defstruct Zoi.Struct.struct_fields(@schema)
 
   @doc "Returns the Zoi schema for edit options."
+  @spec schema() :: Zoi.schema()
   def schema, do: @schema
 
   @doc "Builds edit options from a struct, keyword list, or map."

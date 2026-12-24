@@ -43,6 +43,7 @@ defmodule Jido.Chat.Slack.Source.Worker do
   @moduledoc false
   use GenServer
 
+  @spec start_link(Jido.Chat.Client.t(), pid(), keyword()) :: GenServer.on_start()
   def start_link(client, sensor, options), do: GenServer.start_link(__MODULE__, {client, sensor, options})
 
   @impl true

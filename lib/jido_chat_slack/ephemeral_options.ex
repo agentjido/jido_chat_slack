@@ -26,6 +26,7 @@ defmodule Jido.Chat.Slack.EphemeralOptions do
   defstruct Zoi.Struct.struct_fields(@schema)
 
   @doc "Returns the Zoi schema for ephemeral message options."
+  @spec schema() :: Zoi.schema()
   def schema, do: @schema
 
   @doc "Builds ephemeral message options from a struct, keyword list, or map."

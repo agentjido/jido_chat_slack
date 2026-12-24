@@ -22,6 +22,7 @@ defmodule Jido.Chat.Slack.ReactionOptions do
   defstruct Zoi.Struct.struct_fields(@schema)
 
   @doc "Returns the Zoi schema for reaction options."
+  @spec schema() :: Zoi.schema()
   def schema, do: @schema
 
   @doc "Builds reaction options from a struct, keyword list, or map."

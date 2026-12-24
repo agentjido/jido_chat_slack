@@ -11,14 +11,18 @@ defmodule Jido.Chat.Slack do
   @spec adapter() :: module()
   def adapter, do: Adapter
   @doc "Returns Slack extension request and Action pairs."
+  @spec operations() :: [{module(), module()}]
   def operations, do: [{Jido.Chat.Slack.Signal.SendCard, Jido.Chat.Slack.SendCard}]
 
   @doc "Returns native Slack extension Actions."
+  @spec actions() :: [module()]
   def actions, do: [Jido.Chat.Slack.SendCard]
 
   @doc "Returns Slack extension Signal definitions."
+  @spec signal_definitions() :: [module()]
   def signal_definitions, do: Enum.flat_map(actions(), & &1.signal_definitions())
   @doc "Returns the facts supplied by Slack."
+  @spec event_definitions() :: [module()]
   def event_definitions do
     [
       Jido.Chat.Signal.MessageReceived,

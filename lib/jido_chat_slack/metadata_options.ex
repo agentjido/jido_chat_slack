@@ -23,6 +23,7 @@ defmodule Jido.Chat.Slack.MetadataOptions do
   defstruct Zoi.Struct.struct_fields(@schema)
 
   @doc "Returns the Zoi schema for metadata options."
+  @spec schema() :: Zoi.schema()
   def schema, do: @schema
 
   @doc "Builds metadata options from a struct, keyword list, or map."

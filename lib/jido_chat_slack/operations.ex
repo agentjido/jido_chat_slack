@@ -18,7 +18,11 @@ defmodule Jido.Chat.Slack.Operations do
   alias Jido.Chat.Slack.Transport.ReqClient
   @signature_prefix "v0="
 
+  @type id :: String.t() | integer()
+  @type result :: {:ok, map()} | {:error, term()}
+
   @doc false
+  @spec send_card(Client.t(), Jido.Signal.t(), keyword()) :: result()
   def send_card(%Client{credentials: %{token: token}} = client, %{data: data}, options)
       when is_binary(token) and token != "" do
     opts = Keyword.merge(Client.options(client), options)
@@ -32,6 +36,7 @@ defmodule Jido.Chat.Slack.Operations do
   def send_card(_, _, _), do: {:error, {:not_attempted, :missing_token}}
 
   @doc false
+  @spec invoke(Client.t(), Jido.Signal.t(), keyword()) :: result()
   def invoke(%Client{credentials: %{token: token}} = client, request, options)
       when is_binary(token) and token != "" do
     opts = Keyword.merge(Client.options(client), options)
@@ -243,6 +248,7 @@ defmodule Jido.Chat.Slack.Operations do
   defp classify(result), do: result
 
   @doc "Runs the Slack send_message provider call with explicit options."
+  @spec send_message(id(), String.t() | nil, keyword()) :: result()
   def send_message(channel_id, text, opts \\ []) do
     opts = SendOptions.new(opts)
 
@@ -266,6 +272,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack send_file provider call with explicit options."
+  @spec send_file(id(), map(), keyword()) :: result()
   def send_file(channel_id, file, opts \\ []) do
     upload =
       Map.merge(%{path: nil, data: nil, media_type: nil, filename: nil, url: nil, metadata: %{}, kind: :file}, file)
@@ -286,6 +293,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack edit_message provider call with explicit options."
+  @spec edit_message(id(), id(), String.t() | nil, keyword()) :: result()
   def edit_message(channel_id, message_id, text, opts \\ []) do
     opts = EditOptions.new(opts)
 
@@ -309,6 +317,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack delete_message provider call with explicit options."
+  @spec delete_message(id(), id(), keyword()) :: :ok | {:error, term()}
   def delete_message(channel_id, message_id, opts \\ []) do
     opts = opts |> pick_opts([:token, :transport, :req, :base_url]) |> DeleteOptions.new()
 
@@ -323,6 +332,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_metadata provider call with explicit options."
+  @spec fetch_metadata(id(), keyword()) :: result()
   def fetch_metadata(channel_id, opts \\ []) do
     opts =
       opts |> pick_opts([:token, :transport, :req, :base_url, :include_num_members]) |> MetadataOptions.new()
@@ -341,6 +351,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_thread provider call with explicit options."
+  @spec fetch_thread(id(), keyword()) :: result()
   def fetch_thread(channel_id, opts \\ []) do
     thread = opts[:thread_id] || opts[:external_thread_id] || opts[:thread_ts] || opts[:message_id]
 
@@ -355,6 +366,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_message provider call with explicit options."
+  @spec fetch_message(id(), id(), keyword()) :: result()
   def fetch_message(channel_id, message_id, opts \\ []) do
     selected = pick_opts(opts, [:token, :transport, :req, :base_url, :thread_ts, :external_thread_id, :thread_id])
 
@@ -363,6 +375,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack get_user provider call with explicit options."
+  @spec get_user(id(), keyword()) :: result()
   def get_user(user_id, opts \\ []) do
     transport_opts = pick_opts(opts, [:token, :transport, :req, :base_url])
 
@@ -376,6 +389,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_subject provider call with explicit options."
+  @spec fetch_subject(id(), keyword()) :: result()
   def fetch_subject(channel_id, opts \\ []) do
     transport_opts =
       pick_opts(opts, [
@@ -404,6 +418,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack get_thread_participants provider call with explicit options."
+  @spec get_thread_participants(id(), keyword()) :: result()
   def get_thread_participants(channel_id, opts \\ []) do
     thread_ts =
       opts[:thread_id] || opts[:external_thread_id] || opts[:thread_ts] || opts[:message_id]
@@ -429,12 +444,14 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack mark_as_read provider call with explicit options."
+  @spec mark_as_read(id(), id(), keyword()) :: Jido.Chat.Slack.Transport.api_result()
   def mark_as_read(channel_id, message_id, opts \\ []) do
     transport_opts = pick_opts(opts, [:token, :transport, :req, :base_url])
     transport(transport_opts).mark_as_read(channel_id, message_id, transport_opts)
   end
 
   @doc "Runs the Slack fetch_media provider call with explicit options."
+  @spec fetch_media(String.t() | map(), keyword()) :: {:ok, binary()} | {:error, term()}
   def fetch_media(reference, opts \\ []) do
     transport_opts = pick_opts(opts, [:token, :transport, :req, :headers])
 
@@ -444,12 +461,14 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack open_dm provider call with explicit options."
+  @spec open_dm(id(), keyword()) :: {:ok, id()} | {:error, term()}
   def open_dm(user_id, opts \\ []) do
     transport_opts = pick_opts(opts, [:token, :transport, :req, :base_url])
     transport(transport_opts).open_dm(user_id, transport_opts)
   end
 
   @doc "Runs the Slack open_thread provider call with explicit options."
+  @spec open_thread(id(), id(), keyword()) :: {:ok, map()}
   def open_thread(channel_id, message_id, opts \\ []) do
     thread_ts = opts[:thread_ts] || opts[:external_thread_id] || message_id
 
@@ -461,6 +480,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack post_ephemeral provider call with explicit options."
+  @spec post_ephemeral(id(), id(), String.t() | nil, keyword()) :: result()
   def post_ephemeral(channel_id, user_id, text, opts \\ []) do
     opts = EphemeralOptions.new(opts)
 
@@ -482,6 +502,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack open_modal provider call with explicit options."
+  @spec open_modal(term(), Modal.t(), keyword()) :: result()
   def open_modal(_channel_id, %Modal{} = modal, opts \\ []) do
     trigger = opts[:trigger_id] || modal.metadata[:trigger_id] || modal.metadata["trigger_id"]
 
@@ -505,6 +526,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack load_options provider call with explicit options."
+  @spec load_options(Jido.Signal.t(), keyword()) :: result()
   def load_options(%Jido.Signal{} = event, opts \\ []) do
     with {:ok, loader} <- options_loader(opts),
          {:ok, result} <- loader |> invoke_options_loader(event, opts) |> normalize_loader_return(),
@@ -519,6 +541,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack add_reaction provider call with explicit options."
+  @spec add_reaction(id(), id(), String.t(), keyword()) :: :ok | {:error, term()}
   def add_reaction(channel_id, message_id, emoji, opts \\ []) do
     opts = opts |> pick_opts([:token, :transport, :req, :base_url]) |> ReactionOptions.new()
 
@@ -534,6 +557,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack remove_reaction provider call with explicit options."
+  @spec remove_reaction(id(), id(), String.t(), keyword()) :: :ok | {:error, term()}
   def remove_reaction(channel_id, message_id, emoji, opts \\ []) do
     opts = opts |> pick_opts([:token, :transport, :req, :base_url]) |> ReactionOptions.new()
 
@@ -549,6 +573,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_messages provider call with explicit options."
+  @spec fetch_messages(id(), keyword()) :: result()
   def fetch_messages(channel_id, opts \\ []) do
     opts =
       opts
@@ -587,6 +612,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack fetch_channel_messages provider call with explicit options."
+  @spec fetch_channel_messages(id(), keyword()) :: result()
   def fetch_channel_messages(channel_id, opts \\ []) do
     opts =
       opts
@@ -596,6 +622,7 @@ defmodule Jido.Chat.Slack.Operations do
   end
 
   @doc "Runs the Slack list_threads provider call with explicit options."
+  @spec list_threads(id(), keyword()) :: result()
   def list_threads(channel_id, opts \\ []) do
     fetch_opts =
       opts
@@ -623,6 +650,7 @@ defmodule Jido.Chat.Slack.Operations do
     end
   end
 
+  @spec verify_webhook(map(), keyword()) :: :ok | {:error, atom()}
   def verify_webhook(%{} = request, opts \\ []) do
     signing_secret =
       opts[:signing_secret] || opts[:slack_signing_secret]
@@ -634,6 +662,7 @@ defmodule Jido.Chat.Slack.Operations do
     end
   end
 
+  @spec format_webhook_response({:ok, term()} | {:error, term()}, keyword()) :: map()
   def format_webhook_response(result, opts \\ [])
 
   def format_webhook_response({:ok, _} = result, opts) do
