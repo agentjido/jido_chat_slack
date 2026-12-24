@@ -80,8 +80,14 @@ defmodule Jido.Chat.Slack.MixProject do
       {:ex_doc, "~> 0.40.4", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: [:dev, :test]},
       {:git_hooks, "~> 0.8", only: [:dev, :test], runtime: false},
-      {:git_ops, "~> 2.9", only: :dev, runtime: false}
+      {:git_ops, "~> 2.9", only: :dev, runtime: false},
+      {:plumbline, "1.0.0-rc.1", only: plumbline_envs(), runtime: false}
     ]
+  end
+
+  # Plumbline requires Elixir 1.20. Keep the dependency in the lock on older versions.
+  defp plumbline_envs do
+    if Version.match?(System.version(), "~> 1.20"), do: [:dev, :test], else: []
   end
 
   defp aliases do
@@ -126,6 +132,49 @@ defmodule Jido.Chat.Slack.MixProject do
         "guides/capabilities.md",
         "guides/contracts.md",
         "guides/test-matrix.md"
+      ],
+      groups_for_extras: [
+        Guides: [
+          "guides/capabilities.md",
+          "guides/contracts.md",
+          "guides/test-matrix.md"
+        ]
+      ],
+      groups_for_modules: [
+        Adapter: [
+          Jido.Chat.Slack,
+          Jido.Chat.Slack.Adapter,
+          Jido.Chat.Slack.Normalizer,
+          Jido.Chat.Slack.Renderer,
+          Jido.Chat.Slack.InteractionResponse
+        ],
+        "Card Extension": [
+          Jido.Chat.Slack.SendCard,
+          Jido.Chat.Slack.Signal.SendCard,
+          Jido.Chat.Slack.SendCard.Completed,
+          Jido.Chat.Slack.SendCard.Failed
+        ],
+        Options: [
+          Jido.Chat.Slack.SendOptions,
+          Jido.Chat.Slack.EditOptions,
+          Jido.Chat.Slack.DeleteOptions,
+          Jido.Chat.Slack.EphemeralOptions,
+          Jido.Chat.Slack.FetchOptions,
+          Jido.Chat.Slack.MetadataOptions,
+          Jido.Chat.Slack.ModalOptions,
+          Jido.Chat.Slack.ReactionOptions
+        ],
+        Transport: [
+          Jido.Chat.Slack.Transport,
+          Jido.Chat.Slack.Transport.ReqClient
+        ],
+        "Socket Mode": [
+          Jido.Chat.Slack.Source,
+          Jido.Chat.Slack.SocketMode.Client,
+          Jido.Chat.Slack.SocketMode.ReqClient,
+          Jido.Chat.Slack.SocketMode.SocketClient,
+          Jido.Chat.Slack.SocketMode.WebSockexClient
+        ]
       ]
     ]
   end
