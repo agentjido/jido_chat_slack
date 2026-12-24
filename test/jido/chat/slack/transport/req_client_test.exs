@@ -96,6 +96,23 @@ defmodule Jido.Chat.Slack.Transport.ReqClientTest do
     end
   end
 
+  defmodule RateLimitedReq do
+    def request(_opts) do
+      {:ok,
+       %Req.Response{
+         status: 429,
+         headers: %{"retry-after" => ["30"]},
+         body: %{"ok" => false, "error" => "ratelimited"}
+       }}
+    end
+  end
+
+  defmodule ServerErrorReq do
+    def request(_opts) do
+      {:ok, %Req.Response{status: 503, headers: %{"retry-after" => ["30"]}, body: %{"ok" => false}}}
+    end
+  end
+
   defmodule MalformedResourceReq do
     def request(opts) do
       body =
@@ -128,6 +145,16 @@ defmodule Jido.Chat.Slack.Transport.ReqClientTest do
   test "Slack API errors are surfaced explicitly" do
     assert {:error, {:slack_api_error, "channel_not_found", _body}} =
              ReqClient.send_message("C123", "hi", token: "xoxb-test", req: ErrorReq)
+  end
+
+  test "rate limited requests keep Slack's Retry-After delay" do
+    assert {:error, {:http_error, 429, %{"error" => "ratelimited", "retry_after" => 30}}} =
+             ReqClient.send_message("C123", "hi", token: "xoxb-test", req: RateLimitedReq)
+
+    assert {:error, {:http_error, 503, body}} =
+             ReqClient.send_message("C123", "hi", token: "xoxb-test", req: ServerErrorReq)
+
+    refute Map.has_key?(body, "retry_after")
   end
 
   test "resource operations use the matching Slack Web API methods" do

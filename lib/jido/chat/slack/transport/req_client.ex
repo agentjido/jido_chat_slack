@@ -310,13 +310,24 @@ defmodule Jido.Chat.Slack.Transport.ReqClient do
       {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
         normalize_response(body)
 
-      {:ok, %Req.Response{status: status, body: body}} ->
-        {:error, {:http_error, status, body}}
+      {:ok, %Req.Response{status: status} = response} ->
+        {:error, {:http_error, status, with_retry_after(response)}}
 
       {:error, reason} ->
         {:error, reason}
     end
   end
+
+  # Slack rate limits with HTTP 429 and a Retry-After header in seconds. Keep the
+  # {:http_error, status, body} shape and carry the delay in the decoded body.
+  defp with_retry_after(%Req.Response{status: 429, body: body} = response) when is_map(body) do
+    case response |> Req.Response.get_header("retry-after") |> List.first("") |> Integer.parse() do
+      {seconds, ""} when seconds >= 0 -> Map.put(body, "retry_after", seconds)
+      _ -> body
+    end
+  end
+
+  defp with_retry_after(%Req.Response{body: body}), do: body
 
   defp normalize_response(%{"ok" => true} = body), do: {:ok, body}
 

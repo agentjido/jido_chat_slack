@@ -39,6 +39,22 @@ defmodule Jido.Chat.Slack.SocketMode.ReqClientTest do
              ReqClient.open_socket("xapp-test", req: ErrorReq)
   end
 
+  defmodule RateLimitedReq do
+    def request(_opts) do
+      {:ok,
+       %Req.Response{
+         status: 429,
+         headers: %{"retry-after" => ["12"]},
+         body: %{"ok" => false, "error" => "ratelimited"}
+       }}
+    end
+  end
+
+  test "open_socket/2 keeps Slack's Retry-After delay when rate limited" do
+    assert {:error, {:http_error, 429, %{"retry_after" => 12}}} =
+             ReqClient.open_socket("xapp-test", req: RateLimitedReq)
+  end
+
   test "open_socket/2 uses runtime base_url" do
     assert {:ok, "wss://slack.example/socket"} =
              ReqClient.open_socket("xapp-test",
