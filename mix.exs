@@ -2,6 +2,7 @@ defmodule Jido.Chat.Slack.MixProject do
   use Mix.Project
 
   @version "3.0.0-dev"
+  # Jido Chat V3 before 257bb1b, which moved this adapter into jido_chat itself.
   @jido_chat_ref "7652b6d74c4fc8170149ae1cfd08f981cfb1ea27"
   @source_url "https://github.com/agentjido/jido_chat_slack"
   @description "Slack adapter package for Jido.Chat"
@@ -58,8 +59,18 @@ defmodule Jido.Chat.Slack.MixProject do
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
+  # Set JIDO_CHAT_PATH to develop against a local Jido Chat checkout.
   defp chat_dependency do
-    {:jido_chat, github: "agentjido/jido_chat", ref: @jido_chat_ref}
+    case {Mix.env(), System.get_env("JIDO_CHAT_PATH")} do
+      {env, path} when env in [:dev, :test] and is_binary(path) and path != "" ->
+        {:jido_chat, path: Path.expand(path, __DIR__), override: true}
+
+      {env, _path} when env in [:dev, :test] ->
+        {:jido_chat, github: "agentjido/jido_chat", ref: @jido_chat_ref, override: true}
+
+      _ ->
+        {:jido_chat, "~> 3.0.0-dev"}
+    end
   end
 
   defp deps do
